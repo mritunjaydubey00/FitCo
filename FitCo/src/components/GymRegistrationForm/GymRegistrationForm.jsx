@@ -20,10 +20,28 @@ function GymRegistrationForm() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       })
-      const result = await response.json()
+      const responseText = await response.text()
+      let result = null
+
+      if (responseText) {
+        try {
+          result = JSON.parse(responseText)
+        } catch {
+          result = null
+        }
+      }
 
       if (!response.ok) {
-        throw new Error(result.error || 'We could not submit your registration.')
+        throw new Error(
+          result?.error ||
+            `The registration server returned an unexpected response (HTTP ${response.status}). Check that the API and database are configured.`,
+        )
+      }
+
+      if (typeof result?.message !== 'string') {
+        throw new Error(
+          `The registration server returned an empty or invalid response (HTTP ${response.status}). Please check the API server and try again.`,
+        )
       }
 
       setNotice({ type: 'success', message: result.message })

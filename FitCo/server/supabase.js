@@ -12,6 +12,14 @@ export function getSupabase() {
     throw new Error('SUPABASE_URL and SUPABASE_SECRET_KEY must be configured.')
   }
 
+  if (secretKey.startsWith('sb_publishable_')) {
+    throw new Error('SUPABASE_SECRET_KEY contains a publishable key. Use the project secret key on the server.')
+  }
+
+  if (secretKey.startsWith('sb_') && !secretKey.startsWith('sb_secret_')) {
+    throw new Error('SUPABASE_SECRET_KEY must use a server secret key, not a publishable key.')
+  }
+
   client = createClient(url, secretKey, {
     auth: { autoRefreshToken: false, persistSession: false },
   })

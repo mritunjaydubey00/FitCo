@@ -3,6 +3,7 @@ import express from 'express'
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { getSupabase } from './supabase.js'
 import gymRegistrationsRouter from './routes/gymRegistrations.js'
 
 const currentDirectory = path.dirname(fileURLToPath(import.meta.url))
@@ -22,6 +23,41 @@ app.use(express.json({ limit: '10kb' }))
 
 app.get('/api/health', (_request, response) => {
   response.json({ status: 'ok' })
+})
+
+app.get('/api/health/storage', async (_request, response) => {
+  try {
+    const { error } = await getSupabase()
+      .from('gym_registrations')
+      .select('id')
+      .limit(0)
+
+    if (!error) {
+      return response.json({ status: 'ok', detail: 'Supabase and gym_registrations are reachable.' })
+    }
+
+    console.error('Supabase readiness check failed:', error)
+    const code = String(error.code || '')
+    const message = String(error.message || '').toLowerCase()
+    const detail =
+      code === 'PGRST205' || code === '42P01' || message.includes('could not find the table')
+        ? 'The gym_registrations table was not found. Apply the FitCo SQL migration in Supabase.'
+        : code === '401' || code === '403' || code.startsWith('PGRST3')
+          ? 'Supabase rejected the configured key. Check that SUPABASE_SECRET_KEY is the project secret key.'
+          : 'Supabase responded with an error. Check the API server terminal for details.'
+
+    return response.status(503).json({ status: 'error', detail })
+  } catch (error) {
+    console.error('Supabase readiness check failed:', error)
+    const detail =
+      error instanceof Error && error.message.includes('SUPABASE_URL')
+        ? 'SUPABASE_URL or SUPABASE_SECRET_KEY is missing from FitCo/.env.'
+        : error instanceof Error && error.message.toLowerCase().includes('publishable')
+          ? 'SUPABASE_SECRET_KEY is set to a publishable key. Replace it with the project secret key.'
+        : 'The API could not reach Supabase. Check the project URL, secret key, and API server terminal.'
+
+    return response.status(503).json({ status: 'error', detail })
+  }
 })
 
 app.use('/api', gymRegistrationsRouter)
