@@ -1,4 +1,5 @@
 import { Router } from 'express'
+import { getSupabase } from '../supabase.js'
 
 const router = Router()
 const fieldLimits = {
@@ -10,7 +11,7 @@ const fieldLimits = {
 }
 const requiredFields = Object.keys(fieldLimits)
 
-router.post('/gym-registrations', (request, response) => {
+router.post('/gym-registrations', async (request, response) => {
   const body = request.body
 
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
@@ -49,9 +50,23 @@ router.post('/gym-registrations', (request, response) => {
     return response.status(400).json({ error: 'Please enter a valid phone number.' })
   }
 
-  return response.status(503).json({
-    error: 'Gym registration storage is not configured yet. Your details have not been saved.',
-  })
+  try {
+    const { error } = await getSupabase()
+      .from('gym_registrations')
+      .insert(values)
+
+    if (error) {
+      console.error('Supabase gym registration insert failed:', error)
+      return response.status(500).json({ error: 'We could not save your registration. Please try again.' })
+    }
+
+    return response.status(201).json({ message: 'Your gym registration has been received.' })
+  } catch (error) {
+    console.error('Supabase gym registration insert failed:', error)
+    return response.status(503).json({
+      error: 'Gym registration storage is unavailable. Your details have not been saved.',
+    })
+  }
 })
 
 export default router
