@@ -1,5 +1,6 @@
 import { Router } from 'express'
 import { getSupabase } from '../supabase.js'
+import { requireAuth, requireRoles } from '../middleware/requireAuth.js'
 
 const router = Router()
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
@@ -24,7 +25,7 @@ function getPlanEndDate(startDate, durationMonths) {
   return date.toISOString().slice(0, 10)
 }
 
-router.post('/members', async (request, response) => {
+router.post('/members', requireAuth, requireRoles('gym_owner', 'manager'), async (request, response) => {
   const body = request.body
 
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
@@ -40,6 +41,10 @@ router.post('/members', async (request, response) => {
   const startDate = body.plan_start_date
   const gender = body.gender
   const gymId = body.gym_id
+
+  if (!request.auth.profile.gym_id || request.auth.profile.gym_id !== gymId) {
+    return response.status(403).json({ error: 'You can only add members to your assigned gym.' })
+  }
 
   if (!uuidPattern.test(String(gymId || ''))) {
     return response.status(400).json({ error: 'A valid gym context is required to add a member.' })
@@ -94,7 +99,7 @@ router.post('/members', async (request, response) => {
       return response.status(404).json({ error: 'The selected gym was not found.' })
     }
 
-    const { error } = await supabase
+    const { data: member, error: memberError } = await supabase
       .from('members')
       .insert({
         name,
@@ -109,13 +114,106 @@ router.post('/members', async (request, response) => {
         plan_end_date: getPlanEndDate(startDate, durationMonths),
         plan_duration_months: durationMonths,
       })
+      .select('id')
+      .single()
 
-    if (error) {
-      console.error('Supabase member insert failed:', error)
+    if (memberError) {
+      console.error('Supabase member insert failed:', memberError)
+      if (memberError.code === '23505') {
+        return response.status(409).json({ error: 'This email is already registered as a member of this gym.' })
+      }
+
       return response.status(500).json({ error: 'We could not save this member. Please try again.' })
     }
 
-    return response.status(201).json({ message: 'Member added successfully.' })
+    const { data: existingUser, error: userLookupError } = await supabase
+      .from('users')
+      .select('id, role')
+      .eq('email', email.toLowerCase())
+      .maybeSingle()
+
+    if (userLookupError) {
+      console.error('Supabase member account lookup failed:', userLookupError)
+      return response.status(201).json({
+        message: 'Member added, but their FitCo account could not be linked. Contact support to complete the account setup.',
+        warning: true,
+        member_id: member.id,
+      })
+    }
+
+    if (existingUser) {
+      if (existingUser.role !== 'member') {
+        return response.status(201).json({
+          message: 'Member added, but the email belongs to a non-member account and was not linked.',
+          warning: true,
+          member_id: member.id,
+        })
+      }
+
+      const { error: linkError } = await supabase
+        .from('users')
+        .update({
+          gym_id: gym.id,
+          gym_name: gym.gym_name,
+          member_id: member.id,
+        })
+        .eq('id', existingUser.id)
+        .select('id')
+        .single()
+
+      if (linkError) {
+        console.error('Supabase member account link failed:', linkError)
+        return response.status(201).json({
+          message: 'Member added, but their FitCo account could not be linked.',
+          warning: true,
+          member_id: member.id,
+        })
+      }
+
+      return response.status(201).json({
+        message: 'Member added and linked to their existing FitCo account.',
+        member_id: member.id,
+      })
+    }
+
+    const { data: invite, error: inviteError } = await supabase.auth.admin.inviteUserByEmail(email, {
+      data: { full_name: name, phone_number: phone },
+      redirectTo: `${process.env.APP_URL || 'http://localhost:5173'}/accept-invite`,
+    })
+
+    if (inviteError || !invite.user) {
+      console.error('Supabase member invitation failed:', inviteError)
+      return response.status(201).json({
+        message: 'Member added, but the invitation email could not be sent. Check Supabase email delivery before inviting them again.',
+        warning: true,
+        member_id: member.id,
+      })
+    }
+
+    const { error: linkError } = await supabase
+      .from('users')
+      .update({
+        gym_id: gym.id,
+        gym_name: gym.gym_name,
+        member_id: member.id,
+      })
+      .eq('id', invite.user.id)
+      .select('id')
+      .single()
+
+    if (linkError) {
+      console.error('Supabase invited member profile link failed:', linkError)
+      return response.status(201).json({
+        message: 'Member was added and invited, but their FitCo profile could not be linked automatically.',
+        warning: true,
+        member_id: member.id,
+      })
+    }
+
+    return response.status(201).json({
+      message: 'Member added and an account invitation has been emailed.',
+      member_id: member.id,
+    })
   } catch (error) {
     console.error('Supabase member insert failed:', error)
     return response.status(503).json({

@@ -32,15 +32,21 @@
 .dashboard-account-copy strong { font-size: 13px; font-weight: 650; }
 .dashboard-account-copy span { color: var(--dashboard-muted); font-size: 11px; }
 .dashboard-account svg { width: 16px; height: 16px; color: #7c8980; margin-left: 7px; }
+.dashboard-signout-label { color: #647168; font-size: 11px; }
 
 .dashboard-main { width: min(1220px, calc(100% - 56px)); margin: 0 auto; padding: 52px 0 38px; }
+.dashboard-main > .feedback-notice { margin-bottom: 20px; }
 .dashboard-welcome-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 32px; }
 .dashboard-date { margin: 0 0 10px; color: #77847b; font-size: 12px; font-weight: 550; }
 .dashboard-welcome-row h1 { margin: 0; color: var(--dashboard-ink); font-size: clamp(25px, 3vw, 34px); font-weight: 650; letter-spacing: -1.1px; }
 .dashboard-welcome-subtitle { margin: 9px 0 0; color: #78847c; font-size: 14px; }
 .dashboard-primary-action { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 43px; padding: 0 17px; border: 0; border-radius: 9px; color: #fff; background: #258256; box-shadow: 0 4px 10px #25825620; font-size: 13px; font-weight: 600; white-space: nowrap; }
 .dashboard-primary-action:hover { background: #1f704a; }
+.dashboard-primary-action:disabled { cursor: not-allowed; opacity: .6; }
 .dashboard-primary-action svg { width: 17px; height: 17px; }
+.dashboard-actions { display: flex; align-items: center; gap: 10px; }
+.dashboard-secondary-action { min-height: 43px; padding: 0 15px; border: 1px solid #dce5dc; border-radius: 9px; color: #42604d; background: #fff; font-size: 12px; font-weight: 650; white-space: nowrap; }
+.dashboard-secondary-action:hover { background: #f1f6f2; }
 
 .dashboard-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 17px; }
 .dashboard-stat-card { min-height: 168px; padding: 19px 20px; border: 1px solid #e8ede8; border-radius: 13px; background: #fff; box-shadow: 0 4px 14px #1d39200a; }
@@ -71,8 +77,6 @@
 .dashboard-bars span.is-current { background: #2d9461; }
 .dashboard-chart-labels { display: flex; justify-content: space-between; color: #a1aaa3; font-size: 9px; padding-top: 5px; }
 .dashboard-demo-note { margin: 16px 0 0; color: #929d95; text-align: right; font-size: 10px; }
-.dashboard-demo-note.is-error { color: #a63e39; }
-
 @media (max-width: 850px) {
   .dashboard-main { width: min(100% - 40px, 680px); padding-top: 38px; }
   .dashboard-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -92,6 +96,8 @@
   .dashboard-welcome-row h1 { font-size: 26px; }
   .dashboard-welcome-subtitle { max-width: 300px; font-size: 12px; line-height: 1.5; }
   .dashboard-primary-action { min-height: 40px; }
+  .dashboard-actions { flex-wrap: wrap; }
+  .dashboard-secondary-action { min-height: 40px; }
   .dashboard-stats { gap: 11px; }
   .dashboard-stat-card { min-height: 149px; padding: 15px 14px; }
   .dashboard-stat-icon { width: 34px; height: 34px; }

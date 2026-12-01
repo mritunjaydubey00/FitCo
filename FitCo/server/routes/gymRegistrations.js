@@ -11,6 +11,25 @@ const fieldLimits = {
 }
 const requiredFields = Object.keys(fieldLimits)
 
+router.get('/gym-registrations', async (_request, response) => {
+  try {
+    const { data, error } = await getSupabase()
+      .from('gym_registrations')
+      .select('id, gym_name')
+      .order('gym_name')
+
+    if (error) {
+      console.error('Supabase partner gym list failed:', error)
+      return response.status(503).json({ error: 'Partner gyms are temporarily unavailable.' })
+    }
+
+    return response.json({ gyms: data })
+  } catch (error) {
+    console.error('Supabase partner gym list failed:', error)
+    return response.status(503).json({ error: 'Partner gyms are temporarily unavailable.' })
+  }
+})
+
 router.post('/gym-registrations', async (request, response) => {
   const body = request.body
 
@@ -51,21 +70,16 @@ router.post('/gym-registrations', async (request, response) => {
   }
 
   try {
-    const { data, error } = await getSupabase()
+    const { error } = await getSupabase()
       .from('gym_registrations')
       .insert(values)
-      .select('id')
-      .single()
 
     if (error) {
       console.error('Supabase gym registration insert failed:', error)
       return response.status(500).json({ error: 'We could not save your registration. Please try again.' })
     }
 
-    return response.status(201).json({
-      message: 'Your gym registration has been received.',
-      gym_id: data.id,
-    })
+    return response.status(201).json({ message: 'Your gym registration has been received.' })
   } catch (error) {
     console.error('Supabase gym registration insert failed:', error)
     return response.status(503).json({

@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import FeedbackNotice from '../FeedbackNotice.jsx'
+import logClientError from '../../utils/logClientError.js'
 import './GymRegistrationForm.css'
 
 function GymRegistrationForm() {
@@ -44,13 +46,10 @@ function GymRegistrationForm() {
         )
       }
 
-      setNotice({
-        type: 'success',
-        message: result.message,
-        gymId: typeof result.gym_id === 'string' ? result.gym_id : null,
-      })
+      setNotice({ type: 'success', message: result.message })
       form.reset()
     } catch (error) {
+      logClientError('Gym registration failed', error)
       setNotice({
         type: 'error',
         message:
@@ -170,17 +169,17 @@ function GymRegistrationForm() {
           </button>
         </div>
         <div className="col-12">
-          <p
-            className={`registration-form-notice ${notice ? `is-${notice.type}` : ''}`}
-            role={notice?.type === 'error' ? 'alert' : 'status'}
-            aria-live="polite"
-          >
-            {notice?.message}
-          </p>
-          {notice?.type === 'success' && notice.gymId && (
-            <p className="registration-dashboard-link">
-              <a href={`/dashboard?gym_id=${encodeURIComponent(notice.gymId)}`}>
-                Open your gym dashboard
+          {notice && (
+            <FeedbackNotice
+              type={notice.type}
+              className="registration-feedback"
+              message={notice.message}
+            />
+          )}
+          {notice?.type === 'success' && (
+            <p className="registration-account-link">
+              <a href="/signup?role=gym_owner">
+                Create your gym owner account
               </a>
             </p>
           )}

@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { getSupabase } from './supabase.js'
 import gymRegistrationsRouter from './routes/gymRegistrations.js'
 import membersRouter from './routes/members.js'
+import teamInvitationsRouter from './routes/teamInvitations.js'
 
 const currentDirectory = path.dirname(fileURLToPath(import.meta.url))
 const projectDirectory = path.resolve(currentDirectory, '..')
@@ -20,6 +21,17 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
 const app = express()
 
 app.disable('x-powered-by')
+app.use('/api', (request, response, next) => {
+  const sendJson = response.json.bind(response)
+  response.json = (body) => {
+    if (response.statusCode >= 400 && typeof body?.error === 'string') {
+      console.error(`[FitCo API] ${request.method} ${response.statusCode}: ${body.error}`)
+    }
+
+    return sendJson(body)
+  }
+  next()
+})
 app.use(express.json({ limit: '10kb' }))
 
 app.get('/api/health', (_request, response) => {
@@ -63,6 +75,7 @@ app.get('/api/health/storage', async (_request, response) => {
 
 app.use('/api', gymRegistrationsRouter)
 app.use('/api', membersRouter)
+app.use('/api', teamInvitationsRouter)
 app.use('/api', (_request, response) => {
   response.status(404).json({ error: 'API endpoint not found.' })
 })

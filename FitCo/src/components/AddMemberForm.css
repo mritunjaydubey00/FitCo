@@ -91,7 +91,7 @@
 }
 
 .member-form-hint,
-.member-form-notice,
+.member-form-feedback,
 .member-form-actions {
   grid-column: 1 / -1;
 }
@@ -100,19 +100,6 @@
   margin: 0;
   color: #78847c;
   font-size: 11px;
-}
-
-.member-form-notice {
-  margin: 0;
-  font-size: 12px;
-}
-
-.member-form-notice.is-success {
-  color: #24744d;
-}
-
-.member-form-notice.is-error {
-  color: #a63e39;
 }
 
 .member-form-actions {

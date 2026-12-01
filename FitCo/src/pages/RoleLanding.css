@@ -1,0 +1,67 @@
+.role-landing {
+  min-height: 100vh;
+  padding: 0 clamp(20px, 5vw, 72px) 50px;
+  background: #f7f9f7;
+  color: #1d2b24;
+}
+
+.role-landing-header {
+  height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #e5ebe5;
+}
+
+.role-landing-brand {
+  color: #267c52;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  text-decoration: none;
+}
+
+.role-landing-header button {
+  padding: 8px 13px;
+  border: 1px solid #dce4dc;
+  border-radius: 8px;
+  color: #435148;
+  background: #fff;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.role-landing-card {
+  width: min(100%, 720px);
+  margin: 64px auto 0;
+  padding: clamp(26px, 5vw, 45px);
+  border: 1px solid #e5ebe5;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 14px 40px rgba(25, 55, 37, 0.06);
+}
+
+.role-landing-card > .feedback-notice {
+  margin-bottom: 22px;
+}
+
+.role-landing-eyebrow {
+  color: #78847c;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.role-landing-card h1 {
+  margin: 8px 0;
+  font-size: clamp(24px, 4vw, 32px);
+  letter-spacing: -0.8px;
+}
+
+.role-landing-card p {
+  margin: 8px 0 0;
+  color: #738077;
+  font-size: 14px;
+  line-height: 1.6;
+}

@@ -1,0 +1,97 @@
+.feedback-notice {
+  --feedback-color: #42604d;
+  --feedback-border: #dce8df;
+  --feedback-background: #f7faf7;
+  --feedback-icon-background: #edf3ee;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  align-items: start;
+  gap: 11px;
+  padding: 13px 15px;
+  border: 1px solid var(--feedback-border);
+  border-left: 3px solid var(--feedback-color);
+  border-radius: 12px;
+  color: #26362d;
+  background: var(--feedback-background);
+  box-shadow: 0 5px 16px rgba(29, 43, 36, 0.045);
+  text-align: left;
+}
+
+.feedback-notice--error {
+  --feedback-color: #b64545;
+  --feedback-border: #f1d6d3;
+  --feedback-background: #fff8f7;
+  --feedback-icon-background: #fbe9e7;
+}
+
+.feedback-notice--warning {
+  --feedback-color: #a56d13;
+  --feedback-border: #f0e2bf;
+  --feedback-background: #fffcf4;
+  --feedback-icon-background: #f8efd9;
+}
+
+.feedback-notice--success {
+  --feedback-color: #28774f;
+  --feedback-border: #d5e9db;
+  --feedback-background: #f5fbf6;
+  --feedback-icon-background: #e7f3e9;
+}
+
+.feedback-notice--info {
+  --feedback-color: #426ea3;
+  --feedback-border: #d8e5f3;
+  --feedback-background: #f6f9fd;
+  --feedback-icon-background: #eaf1fa;
+}
+
+.feedback-notice__icon {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  color: var(--feedback-color);
+  background: var(--feedback-icon-background);
+}
+
+.feedback-notice__icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.feedback-notice__content {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+  align-content: center;
+  min-height: 28px;
+}
+
+.feedback-notice__title {
+  color: var(--feedback-color);
+  font-size: 12px;
+  font-weight: 750;
+  line-height: 1.35;
+}
+
+.feedback-notice__message {
+  color: #536057;
+  font-size: 12px;
+  font-weight: 450;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+  .feedback-notice {
+    grid-template-columns: 26px minmax(0, 1fr);
+    gap: 9px;
+    padding: 11px 12px;
+  }
+
+  .feedback-notice__icon {
+    width: 26px;
+    height: 26px;
+  }
+}

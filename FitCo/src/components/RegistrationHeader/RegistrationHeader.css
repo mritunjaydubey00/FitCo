@@ -29,8 +29,32 @@
   height: 22px;
 }
 
-.registration-header-note {
-  color: #6d7b74;
-  font-size: 13px;
-  font-weight: 550;
+.registration-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.registration-header-actions a {
+  color: #42604d;
+  font-size: 12px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.registration-header-actions .registration-signup-link {
+  padding: 9px 13px;
+  border-radius: 8px;
+  color: #fff;
+  background: #258256;
+}
+
+@media (max-width: 420px) {
+  .registration-header-actions {
+    gap: 8px;
+  }
+
+  .registration-header-actions a {
+    font-size: 11px;
+  }
 }

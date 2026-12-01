@@ -1,0 +1,7 @@
+.team-invite-modal .team-invite-email {
+  grid-column: 1 / -1;
+}
+
+.team-invite-modal .team-invite-role {
+  grid-column: 1 / -1;
+}

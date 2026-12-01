@@ -1,4 +1,7 @@
 import { useState } from 'react'
+import { useAuth } from '../auth/AuthContext.jsx'
+import FeedbackNotice from './FeedbackNotice.jsx'
+import logClientError from '../utils/logClientError.js'
 import './AddMemberForm.css'
 
 const planDurations = [
@@ -15,6 +18,7 @@ function getLocalDate() {
 }
 
 function AddMemberForm({ gymId, isGymContextReady, isGymContextLoading, gymName, onClose }) {
+  const { session } = useAuth()
   const [notice, setNotice] = useState(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
@@ -36,7 +40,10 @@ function AddMemberForm({ gymId, isGymContextReady, isGymContextLoading, gymName,
     try {
       const response = await fetch('/api/members', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session?.access_token || ''}`,
+        },
         body: JSON.stringify(payload),
       })
       const responseText = await response.text()
@@ -61,9 +68,10 @@ function AddMemberForm({ gymId, isGymContextReady, isGymContextLoading, gymName,
         throw new Error(`The member service returned an invalid response (HTTP ${response.status}).`)
       }
 
-      setNotice({ type: 'success', message: result.message })
+      setNotice({ type: result.warning ? 'warning' : 'success', message: result.message })
       form.reset()
     } catch (error) {
+      logClientError('Member creation failed', error)
       setNotice({
         type: 'error',
         message: error instanceof Error ? error.message : 'Unable to contact the member service.',
@@ -146,20 +154,22 @@ function AddMemberForm({ gymId, isGymContextReady, isGymContextLoading, gymName,
             Plan end date is calculated from the start date and selected duration.
           </p>
           {!gymId ? (
-            <p className="member-form-notice is-error" role="alert">
-              This dashboard has no gym context. Open it using the dashboard link provided after gym registration.
-            </p>
+            <FeedbackNotice
+              type="error"
+              className="member-form-feedback"
+              message="This dashboard has no gym context. Open it using the dashboard link provided after gym registration."
+            />
           ) : isGymContextLoading ? (
             <p className="member-form-hint" role="status">Verifying gym…</p>
           ) : !isGymContextReady ? (
-            <p className="member-form-notice is-error" role="alert">
-              This gym could not be verified. Reload the dashboard from your gym’s registration link.
-            </p>
+            <FeedbackNotice
+              type="error"
+              className="member-form-feedback"
+              message="This gym could not be verified. Reload the dashboard from your gym’s registration link."
+            />
           ) : null}
           {notice && (
-            <p className={`member-form-notice is-${notice.type}`} role={notice.type === 'error' ? 'alert' : 'status'}>
-              {notice.message}
-            </p>
+            <FeedbackNotice type={notice.type} className="member-form-feedback" message={notice.message} />
           )}
           <div className="member-form-actions">
             <button className="member-cancel-button" type="button" onClick={onClose}>Cancel</button>

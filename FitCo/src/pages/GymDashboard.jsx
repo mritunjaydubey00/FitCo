@@ -1,5 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import AddMemberForm from '../components/AddMemberForm.jsx'
+import FeedbackNotice from '../components/FeedbackNotice.jsx'
+import TeamInviteForm from '../components/TeamInviteForm.jsx'
+import { useAuth } from '../auth/AuthContext.jsx'
+import logClientError from '../utils/logClientError.js'
 import './GymDashboard.css'
 
 const stats = [
@@ -49,59 +53,38 @@ function StatIcon({ name }) {
 }
 
 function GymDashboard() {
-  const [gymId] = useState(() => new URLSearchParams(window.location.search).get('gym_id'))
-  const [gymName, setGymName] = useState(() => gymId ? 'Loading gym…' : 'Northside Fitness')
-  const [isGymContextReady, setIsGymContextReady] = useState(false)
-  const [isGymContextLoading, setIsGymContextLoading] = useState(Boolean(gymId))
-  const [gymLookupError, setGymLookupError] = useState('')
+  const { profile, session, signOut } = useAuth()
+  const gymId = profile.gym_id
+  const gymName = profile.gym_name || 'Gym'
+  const isGymContextReady = Boolean(gymId && profile.gym_name)
   const [isMemberFormOpen, setIsMemberFormOpen] = useState(false)
+  const [isTeamInviteOpen, setIsTeamInviteOpen] = useState(false)
+  const [signOutError, setSignOutError] = useState('')
 
-  useEffect(() => {
-    if (!gymId) return
-
-    let isCurrent = true
-
-    async function loadGym() {
-      try {
-        const response = await fetch(`/api/gym-registrations/${encodeURIComponent(gymId)}`)
-        const result = await response.json()
-
-        if (!response.ok) {
-          throw new Error(result?.error || 'Could not load this gym.')
-        }
-
-        if (isCurrent) {
-          setGymName(result.gym_name)
-          setIsGymContextReady(true)
-        }
-      } catch (error) {
-        if (isCurrent) {
-          setGymName('Gym')
-          setGymLookupError(error instanceof Error ? error.message : 'Could not load this gym.')
-        }
-      } finally {
-        if (isCurrent) setIsGymContextLoading(false)
-      }
-    }
-
-    loadGym()
-    return () => {
-      isCurrent = false
-    }
-  }, [gymId])
-
-  const today = new Intl.DateTimeFormat('en', {
+  const [today] = useState(() => new Intl.DateTimeFormat('en', {
     weekday: 'long',
     month: 'long',
     day: 'numeric',
-  }).format(new Date())
+  }).format(new Date()))
+  const initials = profile.name.split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase()
+
+  async function handleSignOut() {
+    setSignOutError('')
+    try {
+      await signOut()
+      window.location.replace('/login')
+    } catch (error) {
+      logClientError('Gym owner sign-out failed', error)
+      setSignOutError(error instanceof Error ? error.message : 'Unable to sign out.')
+    }
+  }
 
   return (
     <div className="gym-dashboard">
       <header className="dashboard-header">
         <a
           className="dashboard-brand"
-          href={gymId ? `/dashboard?gym_id=${encodeURIComponent(gymId)}` : '/dashboard'}
+          href="/dashboard"
           aria-label="FitCo dashboard home"
         >
           <span className="dashboard-brand-mark" aria-hidden="true">F</span>
@@ -118,27 +101,35 @@ function GymDashboard() {
           <strong>{gymName}</strong>
         </div>
 
-        <button className="dashboard-account" type="button" aria-label="John Doe account">
-          <span className="dashboard-avatar">JD</span>
+        <button className="dashboard-account" type="button" aria-label={`Sign out ${profile.name}`} onClick={handleSignOut}>
+          <span className="dashboard-avatar">{initials}</span>
           <span className="dashboard-account-copy">
-            <strong>John Doe</strong>
-            <span>Gym owner</span>
+            <strong>{profile.name}</strong>
+            <span>{profile.role.replace('_', ' ')}</span>
           </span>
-          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m6 8 4 4 4-4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          <span className="dashboard-signout-label">Sign out</span>
         </button>
       </header>
 
       <main className="dashboard-main">
+        {signOutError && <FeedbackNotice type="error" message={signOutError} />}
         <div className="dashboard-welcome-row">
           <div>
             <p className="dashboard-date">{today}</p>
-            <h1>Good Morning, John Doe</h1>
+            <h1>Welcome, {profile.name}</h1>
             <p className="dashboard-welcome-subtitle">Here’s what’s happening at {gymName} today.</p>
           </div>
-          <button className="dashboard-primary-action" type="button" onClick={() => setIsMemberFormOpen(true)}>
-            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
-            Add a member
-          </button>
+          <div className="dashboard-actions">
+            <button className="dashboard-primary-action" type="button" onClick={() => setIsMemberFormOpen(true)} disabled={!isGymContextReady}>
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+              Add a member
+            </button>
+            {profile.role === 'gym_owner' && (
+              <button className="dashboard-secondary-action" type="button" onClick={() => setIsTeamInviteOpen(true)}>
+                Invite team member
+              </button>
+            )}
+          </div>
         </div>
 
         <section className="dashboard-stats" aria-label="Gym membership statistics">
@@ -178,11 +169,9 @@ function GymDashboard() {
             <div className="dashboard-chart-labels"><span>Earlier</span><span>Today</span></div>
           </div>
         </section>
-        {gymLookupError ? (
-          <p className="dashboard-demo-note is-error" role="alert">{gymLookupError}</p>
-        ) : !gymId ? (
+        {!gymId ? (
           <p className="dashboard-demo-note">
-            Sample dashboard data — open this page from your gym registration to manage members.
+            This account is not linked to a gym yet. Contact FitCo support to finish gym setup.
           </p>
         ) : (
           <p className="dashboard-demo-note">Sample dashboard statistics — member totals are not connected yet.</p>
@@ -192,9 +181,16 @@ function GymDashboard() {
         <AddMemberForm
           gymId={gymId}
           isGymContextReady={isGymContextReady}
-          isGymContextLoading={isGymContextLoading}
+          isGymContextLoading={false}
           gymName={gymName}
           onClose={() => setIsMemberFormOpen(false)}
+        />
+      )}
+      {isTeamInviteOpen && (
+        <TeamInviteForm
+          accessToken={session.access_token}
+          gymName={gymName}
+          onClose={() => setIsTeamInviteOpen(false)}
         />
       )}
     </div>

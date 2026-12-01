@@ -18,7 +18,10 @@ function RegistrationHeader() {
             </span>
             <span>fitco</span>
           </a>
-          <span className="registration-header-note">For gym owners</span>
+          <nav className="registration-header-actions" aria-label="Account options">
+            <a href="/login">Sign in</a>
+            <a className="registration-signup-link" href="/signup">Join FitCo</a>
+          </nav>
         </div>
       </div>
     </header>
