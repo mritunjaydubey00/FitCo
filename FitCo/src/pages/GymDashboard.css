@@ -71,6 +71,7 @@
 .dashboard-bars span.is-current { background: #2d9461; }
 .dashboard-chart-labels { display: flex; justify-content: space-between; color: #a1aaa3; font-size: 9px; padding-top: 5px; }
 .dashboard-demo-note { margin: 16px 0 0; color: #929d95; text-align: right; font-size: 10px; }
+.dashboard-demo-note.is-error { color: #a63e39; }
 
 @media (max-width: 850px) {
   .dashboard-main { width: min(100% - 40px, 680px); padding-top: 38px; }

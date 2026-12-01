@@ -44,7 +44,11 @@ function GymRegistrationForm() {
         )
       }
 
-      setNotice({ type: 'success', message: result.message })
+      setNotice({
+        type: 'success',
+        message: result.message,
+        gymId: typeof result.gym_id === 'string' ? result.gym_id : null,
+      })
       form.reset()
     } catch (error) {
       setNotice({
@@ -173,6 +177,13 @@ function GymRegistrationForm() {
           >
             {notice?.message}
           </p>
+          {notice?.type === 'success' && notice.gymId && (
+            <p className="registration-dashboard-link">
+              <a href={`/dashboard?gym_id=${encodeURIComponent(notice.gymId)}`}>
+                Open your gym dashboard
+              </a>
+            </p>
+          )}
         </div>
       </form>
     </section>

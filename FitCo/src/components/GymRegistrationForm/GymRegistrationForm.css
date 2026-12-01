@@ -101,6 +101,16 @@
   line-height: 1.5;
 }
 
+.registration-dashboard-link {
+  margin: 0.35rem 0 0;
+  font-size: 12px;
+}
+
+.registration-dashboard-link a {
+  color: #1f704a;
+  font-weight: 650;
+}
+
 @media (max-width: 575.98px) {
   .registration-form-card {
     padding: 1.4rem 1.2rem;

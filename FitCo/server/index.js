@@ -5,6 +5,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { getSupabase } from './supabase.js'
 import gymRegistrationsRouter from './routes/gymRegistrations.js'
+import membersRouter from './routes/members.js'
 
 const currentDirectory = path.dirname(fileURLToPath(import.meta.url))
 const projectDirectory = path.resolve(currentDirectory, '..')
@@ -61,6 +62,7 @@ app.get('/api/health/storage', async (_request, response) => {
 })
 
 app.use('/api', gymRegistrationsRouter)
+app.use('/api', membersRouter)
 app.use('/api', (_request, response) => {
   response.status(404).json({ error: 'API endpoint not found.' })
 })

@@ -51,20 +51,55 @@ router.post('/gym-registrations', async (request, response) => {
   }
 
   try {
-    const { error } = await getSupabase()
+    const { data, error } = await getSupabase()
       .from('gym_registrations')
       .insert(values)
+      .select('id')
+      .single()
 
     if (error) {
       console.error('Supabase gym registration insert failed:', error)
       return response.status(500).json({ error: 'We could not save your registration. Please try again.' })
     }
 
-    return response.status(201).json({ message: 'Your gym registration has been received.' })
+    return response.status(201).json({
+      message: 'Your gym registration has been received.',
+      gym_id: data.id,
+    })
   } catch (error) {
     console.error('Supabase gym registration insert failed:', error)
     return response.status(503).json({
       error: 'Gym registration storage is unavailable. Your details have not been saved.',
+    })
+  }
+})
+
+router.get('/gym-registrations/:id', async (request, response) => {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(request.params.id)) {
+    return response.status(400).json({ error: 'Please provide a valid gym ID.' })
+  }
+
+  try {
+    const { data, error } = await getSupabase()
+      .from('gym_registrations')
+      .select('id, gym_name')
+      .eq('id', request.params.id)
+      .maybeSingle()
+
+    if (error) {
+      console.error('Supabase gym lookup failed:', error)
+      return response.status(500).json({ error: 'We could not load this gym. Please try again.' })
+    }
+
+    if (!data) {
+      return response.status(404).json({ error: 'The requested gym was not found.' })
+    }
+
+    return response.json(data)
+  } catch (error) {
+    console.error('Supabase gym lookup failed:', error)
+    return response.status(503).json({
+      error: 'Gym registration storage is unavailable. Please try again later.',
     })
   }
 })

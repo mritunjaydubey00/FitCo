@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react'
+import AddMemberForm from '../components/AddMemberForm.jsx'
 import './GymDashboard.css'
 
 const stats = [
@@ -47,6 +49,47 @@ function StatIcon({ name }) {
 }
 
 function GymDashboard() {
+  const [gymId] = useState(() => new URLSearchParams(window.location.search).get('gym_id'))
+  const [gymName, setGymName] = useState(() => gymId ? 'Loading gym…' : 'Northside Fitness')
+  const [isGymContextReady, setIsGymContextReady] = useState(false)
+  const [isGymContextLoading, setIsGymContextLoading] = useState(Boolean(gymId))
+  const [gymLookupError, setGymLookupError] = useState('')
+  const [isMemberFormOpen, setIsMemberFormOpen] = useState(false)
+
+  useEffect(() => {
+    if (!gymId) return
+
+    let isCurrent = true
+
+    async function loadGym() {
+      try {
+        const response = await fetch(`/api/gym-registrations/${encodeURIComponent(gymId)}`)
+        const result = await response.json()
+
+        if (!response.ok) {
+          throw new Error(result?.error || 'Could not load this gym.')
+        }
+
+        if (isCurrent) {
+          setGymName(result.gym_name)
+          setIsGymContextReady(true)
+        }
+      } catch (error) {
+        if (isCurrent) {
+          setGymName('Gym')
+          setGymLookupError(error instanceof Error ? error.message : 'Could not load this gym.')
+        }
+      } finally {
+        if (isCurrent) setIsGymContextLoading(false)
+      }
+    }
+
+    loadGym()
+    return () => {
+      isCurrent = false
+    }
+  }, [gymId])
+
   const today = new Intl.DateTimeFormat('en', {
     weekday: 'long',
     month: 'long',
@@ -56,7 +99,11 @@ function GymDashboard() {
   return (
     <div className="gym-dashboard">
       <header className="dashboard-header">
-        <a className="dashboard-brand" href="/dashboard" aria-label="FitCo dashboard home">
+        <a
+          className="dashboard-brand"
+          href={gymId ? `/dashboard?gym_id=${encodeURIComponent(gymId)}` : '/dashboard'}
+          aria-label="FitCo dashboard home"
+        >
           <span className="dashboard-brand-mark" aria-hidden="true">F</span>
           <span className="dashboard-brand-copy">
             <strong>FitCo</strong>
@@ -68,7 +115,7 @@ function GymDashboard() {
 
         <div className="dashboard-gym-name">
           <span className="dashboard-eyebrow">YOUR GYM</span>
-          <strong>Northside Fitness</strong>
+          <strong>{gymName}</strong>
         </div>
 
         <button className="dashboard-account" type="button" aria-label="John Doe account">
@@ -86,9 +133,9 @@ function GymDashboard() {
           <div>
             <p className="dashboard-date">{today}</p>
             <h1>Good Morning, John Doe</h1>
-            <p className="dashboard-welcome-subtitle">Here’s what’s happening at Northside Fitness today.</p>
+            <p className="dashboard-welcome-subtitle">Here’s what’s happening at {gymName} today.</p>
           </div>
-          <button className="dashboard-primary-action" type="button">
+          <button className="dashboard-primary-action" type="button" onClick={() => setIsMemberFormOpen(true)}>
             <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
             Add a member
           </button>
@@ -131,8 +178,25 @@ function GymDashboard() {
             <div className="dashboard-chart-labels"><span>Earlier</span><span>Today</span></div>
           </div>
         </section>
-        <p className="dashboard-demo-note">Sample dashboard data — member totals will appear here once your gym account is connected.</p>
+        {gymLookupError ? (
+          <p className="dashboard-demo-note is-error" role="alert">{gymLookupError}</p>
+        ) : !gymId ? (
+          <p className="dashboard-demo-note">
+            Sample dashboard data — open this page from your gym registration to manage members.
+          </p>
+        ) : (
+          <p className="dashboard-demo-note">Sample dashboard statistics — member totals are not connected yet.</p>
+        )}
       </main>
+      {isMemberFormOpen && (
+        <AddMemberForm
+          gymId={gymId}
+          isGymContextReady={isGymContextReady}
+          isGymContextLoading={isGymContextLoading}
+          gymName={gymName}
+          onClose={() => setIsMemberFormOpen(false)}
+        />
+      )}
     </div>
   )
 }
