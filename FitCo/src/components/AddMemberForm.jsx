@@ -17,7 +17,7 @@ function getLocalDate() {
   return date.toISOString().slice(0, 10)
 }
 
-function AddMemberForm({ gymId, isGymContextReady, isGymContextLoading, gymName, onClose }) {
+function AddMemberForm({ gymId, isGymContextReady, isGymContextLoading, gymName, onClose, onMemberAdded }) {
   const { session } = useAuth()
   const [notice, setNotice] = useState(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -69,6 +69,7 @@ function AddMemberForm({ gymId, isGymContextReady, isGymContextLoading, gymName,
       }
 
       setNotice({ type: result.warning ? 'warning' : 'success', message: result.message })
+      onMemberAdded?.()
       form.reset()
     } catch (error) {
       logClientError('Member creation failed', error)

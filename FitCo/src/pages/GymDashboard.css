@@ -77,6 +77,30 @@
 .dashboard-bars span.is-current { background: #2d9461; }
 .dashboard-chart-labels { display: flex; justify-content: space-between; color: #a1aaa3; font-size: 9px; padding-top: 5px; }
 .dashboard-demo-note { margin: 16px 0 0; color: #929d95; text-align: right; font-size: 10px; }
+
+.dashboard-fee-table-wrap { overflow-x: auto; padding: 0 23px 15px; }
+.dashboard-fee-table { width: 100%; border-collapse: collapse; text-align: left; }
+.dashboard-fee-table th { padding: 12px 10px; color: #849088; font-size: 10px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; }
+.dashboard-fee-table td { padding: 13px 10px; border-top: 1px solid #eef1ee; color: #536158; font-size: 12px; }
+.dashboard-fee-table td:first-child { color: var(--dashboard-ink); font-weight: 600; }
+.dashboard-mark-paid { padding: 7px 10px; border: 1px solid #dce5dc; border-radius: 7px; color: #28774f; background: #fff; font-size: 11px; font-weight: 650; white-space: nowrap; }
+.dashboard-mark-paid:hover { background: #f1f6f2; }
+.dashboard-mark-paid:disabled { cursor: not-allowed; opacity: .6; }
+.dashboard-panel-note { margin: 10px 0 0; color: #929d95; font-size: 10px; }
+.dashboard-empty-state { margin: 0; padding: 22px 23px; color: #78847c; font-size: 12px; }
+
+.fee-modal-backdrop { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 20px; background: #18251dcc; }
+.fee-modal { width: min(100%, 480px); max-height: min(90vh, 680px); overflow-y: auto; padding: 24px; border: 1px solid #e8ede8; border-radius: 14px; background: #fff; box-shadow: 0 18px 60px #10201533; }
+.fee-modal-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 20px; }
+.fee-modal-heading h2 { margin: 6px 0; color: var(--dashboard-ink); font-size: 20px; }
+.fee-modal-heading p { margin: 0; color: #78847c; font-size: 12px; line-height: 1.5; }
+.fee-modal-close { width: 34px; height: 34px; flex: 0 0 auto; border: 1px solid #e5ebe5; border-radius: 9px; color: #647168; background: #fff; font-size: 21px; line-height: 1; }
+.fee-form { display: grid; gap: 15px; }
+.fee-form label { display: grid; gap: 7px; color: #536158; font-size: 12px; font-weight: 600; }
+.fee-form input { width: 100%; min-height: 43px; padding: 10px 12px; border: 1px solid #dce5dc; border-radius: 8px; color: var(--dashboard-ink); background: #fff; font: inherit; }
+.fee-form input:focus { border-color: #27845b; outline: 3px solid #27845b22; }
+.fee-form-actions { display: flex; justify-content: flex-end; gap: 9px; padding-top: 5px; }
+
 @media (max-width: 850px) {
   .dashboard-main { width: min(100% - 40px, 680px); padding-top: 38px; }
   .dashboard-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -109,4 +133,8 @@
   .dashboard-overview-copy { grid-row: auto; padding-bottom: 0; }
   .dashboard-bars { min-height: 86px; gap: 7px; }
   .dashboard-demo-note { text-align: left; line-height: 1.5; }
+  .dashboard-fee-table-wrap { padding: 0 14px 14px; }
+  .dashboard-fee-table th, .dashboard-fee-table td { padding: 11px 7px; }
+  .dashboard-empty-state { padding: 18px 16px; }
+  .fee-modal { padding: 20px; }
 }

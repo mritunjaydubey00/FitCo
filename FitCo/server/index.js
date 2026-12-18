@@ -4,6 +4,7 @@ import { existsSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { getSupabase } from './supabase.js'
+import dashboardRouter from './routes/dashboard.js'
 import gymRegistrationsRouter from './routes/gymRegistrations.js'
 import membersRouter from './routes/members.js'
 import teamInvitationsRouter from './routes/teamInvitations.js'
@@ -40,26 +41,58 @@ app.get('/api/health', (_request, response) => {
 
 app.get('/api/health/storage', async (_request, response) => {
   try {
-    const { error } = await getSupabase()
+    const supabase = getSupabase()
+    const { error: registrationError } = await supabase
       .from('gym_registrations')
       .select('id')
       .limit(0)
 
-    if (!error) {
-      return response.json({ status: 'ok', detail: 'Supabase and gym_registrations are reachable.' })
+    if (registrationError) {
+      console.error('Supabase readiness check failed:', registrationError)
+      const code = String(registrationError.code || '')
+      const message = String(registrationError.message || '').toLowerCase()
+      const detail =
+        code === 'PGRST205' || code === '42P01' || message.includes('could not find the table')
+          ? 'The gym_registrations table was not found. Apply the FitCo SQL migration in Supabase.'
+          : code === '401' || code === '403' || code.startsWith('PGRST3')
+            ? 'Supabase rejected the configured key. Check that SUPABASE_SECRET_KEY is the project secret key.'
+            : 'Supabase responded with an error. Check the API server terminal for details.'
+
+      return response.status(503).json({ status: 'error', detail })
     }
 
-    console.error('Supabase readiness check failed:', error)
-    const code = String(error.code || '')
-    const message = String(error.message || '').toLowerCase()
-    const detail =
-      code === 'PGRST205' || code === '42P01' || message.includes('could not find the table')
-        ? 'The gym_registrations table was not found. Apply the FitCo SQL migration in Supabase.'
-        : code === '401' || code === '403' || code.startsWith('PGRST3')
-          ? 'Supabase rejected the configured key. Check that SUPABASE_SECRET_KEY is the project secret key.'
-          : 'Supabase responded with an error. Check the API server terminal for details.'
+    const { error: feesError } = await supabase
+      .from('membership_fees')
+      .select('id')
+      .limit(0)
 
-    return response.status(503).json({ status: 'error', detail })
+    if (feesError) {
+      console.error('Supabase membership fee readiness check failed:', feesError)
+      const code = String(feesError.code || '')
+      const message = String(feesError.message || '').toLowerCase()
+      const detail =
+        code === 'PGRST205' || code === '42P01' || message.includes('could not find the table')
+          ? 'The membership_fees table was not found. Apply DataBase/migration/202612180001_create_membership_fees.sql in Supabase.'
+          : code === '401' || code === '403' || code.startsWith('PGRST3')
+            ? 'Supabase rejected the configured key. Check that SUPABASE_SECRET_KEY is the project secret key.'
+            : 'Supabase responded with an error. Check the API server terminal for details.'
+
+      return response.status(503).json({ status: 'error', detail })
+    }
+
+    const { error: metricsError } = await supabase.rpc('get_gym_dashboard_metrics', { p_gym_id: null })
+
+    if (metricsError) {
+      console.error('Supabase dashboard metrics readiness check failed:', metricsError)
+      const detail =
+        metricsError.code === 'PGRST202'
+          ? 'The gym dashboard metrics function was not found. Apply the latest FitCo database migration in Supabase.'
+          : 'Supabase dashboard metrics are unavailable. Check the API server terminal for details.'
+
+      return response.status(503).json({ status: 'error', detail })
+    }
+
+    return response.json({ status: 'ok', detail: 'Supabase, membership fees, and dashboard metrics are reachable.' })
   } catch (error) {
     console.error('Supabase readiness check failed:', error)
     const detail =
@@ -75,6 +108,7 @@ app.get('/api/health/storage', async (_request, response) => {
 
 app.use('/api', gymRegistrationsRouter)
 app.use('/api', membersRouter)
+app.use('/api', dashboardRouter)
 app.use('/api', teamInvitationsRouter)
 app.use('/api', (_request, response) => {
   response.status(404).json({ error: 'API endpoint not found.' })
